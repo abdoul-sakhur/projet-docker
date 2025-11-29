@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  # Registre Docker privé
+  registry:
+    image: registry:2                 # La version 2 de Docker Registry
+    container_name: pozos-registry    # Nom du conteneur
+    restart: always                   # Redémarre le conteneur si il crash
+    ports:        
+      - "5001:5000"                   # Port d'accès
+    environment:
+      REGISTRY_STORAGE_DELETE_ENABLED: "true" # Permet de supprimer des images
+    volumes:
+      - registry-data:/var/lib/registry      # Volume de travail
+    networks: 
+      - registry-network                    # Réseau
+
+  # Interface web pour le registre
+  registry-ui:
+    image: joxit/docker-registry-ui:latest # La version 2 de Docker Registry Ui 
+    container_name: pozos-registry-ui      # Nom du conteneur
+    restart: always                        # Redémarre le conteneur si il crash
+    ports:
+      - "8181:80"                         # Port d'accès
+    environment:
+      - SINGLE_REGISTRY=true
+      - REGISTRY_TITLE=POZOS Private Registry
+      - DELETE_IMAGES=true
+      - SHOW_CONTENT_DIGEST=true
+      - NGINX_PROXY_PASS_URL=http://registry:5000
+      - SHOW_CATALOG_NB_TAGS=true
+      - CATALOG_MIN_BRANCHES=1
+      - CATALOG_MAX_BRANCHES=1
+      - TAGLIST_PAGE_SIZE=100
+      - REGISTRY_SECURED=false
+      - CATALOG_ELEMENTS_LIMIT=1000
+    depends_on:                          # Dépendance
+      - registry
+    networks:
+      - registry-network                # Réseau
+
+volumes:
+  registry-data:                       # Volume de travail
+
+networks:                               # Réseau
+  registry-network:
+    driver: bridge

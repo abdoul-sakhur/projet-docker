@@ -1,0 +1,37 @@
+# La version de docker compose
+version: "3.9"
+
+# Mes services
+services:
+  api:
+    # build: /simple_api                  # chemin du dockerfile
+    image: localhost:5001/student-api-image:v1.0          # nom de l'image
+    container_name: student-api-container # nom du container
+    environment:                
+      - USERNAME=toto
+      - PASSWORD=python
+    volumes:                    # chemin du volume de travail
+      - ./simple_api/student_age.json:/data/student_age.json
+    ports:                     # port d'accès
+      - "5000:5000"
+    networks:                 # réseau
+      - student-network
+  
+  website:
+    image: php:apache
+    container_name: student-website-container
+    environment:
+      - USERNAME=sarba
+      - PASSWORD=123
+    volumes:
+      - ./website:/var/www/html
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+    networks:
+      - student-network
+
+networks:
+  student-network: 
+    driver: bridge
